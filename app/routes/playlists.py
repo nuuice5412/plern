@@ -191,8 +191,10 @@ def playlist_remove(playlist_id: int):
 @login_required
 def playlist_delete(playlist_id: int):
     row = _owned_playlist_or_404(playlist_id)
-    # Playlist_Detail rows are removed by ON DELETE CASCADE
-    db.execute("DELETE FROM dbo.Playlist WHERE PlaylistID = ?", (playlist_id,))
+    # ลบลูกก่อนลบแม่ ใน transaction เดียว (แม้ FK จะมี ON DELETE CASCADE)
+    with db.transaction() as cur:
+        cur.execute("DELETE FROM dbo.Playlist_Detail WHERE PlaylistID = ?", (playlist_id,))
+        cur.execute("DELETE FROM dbo.Playlist WHERE PlaylistID = ?", (playlist_id,))
     flash(f"ลบเพลย์ลิสต์ “{row['PLname']}” แล้ว", "success")
     return redirect(url_for("main.playlists"))
 

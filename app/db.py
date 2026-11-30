@@ -128,3 +128,32 @@ def db_message(exc: Exception) -> str:
     chunks = re.split(r"\[[^\]]*\]", text)
     tail = chunks[-1].strip(" )'\"\n")
     return tail or "เกิดข้อผิดพลาดจากฐานข้อมูล"
+
+# ---------------------------------------------------------------------------
+# explicit transactions (the request connection runs with autocommit=True,
+# so a group of writes that must all succeed needs this wrapper)
+# ---------------------------------------------------------------------------
+class transaction:
+    """with db.transaction() as cursor: ... -> commit, or rollback on error"""
+
+    def __init__(self) -> None:
+        self.conn: pyodbc.Connection | None = None
+        self.cursor: pyodbc.Cursor | None = None
+
+    def __enter__(self) -> pyodbc.Cursor:
+        self.conn = get_conn()
+        self.conn.autocommit = False
+        self.cursor = self.conn.cursor()
+        return self.cursor
+
+    def __exit__(self, exc_type, exc, tb) -> bool:
+        try:
+            if exc_type is None:
+                self.conn.commit()
+            else:
+                self.conn.rollback()
+        finally:
+            self.cursor.close()
+            self.conn.autocommit = True
+        return False
+
