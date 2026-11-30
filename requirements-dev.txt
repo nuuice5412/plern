@@ -1,0 +1,2 @@
+﻿# dependencies for the browser/behaviour tests (tools/test_*.py, presentation/preflight.py)
+websocket-client>=1.7
