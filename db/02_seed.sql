@@ -1,4 +1,13 @@
 /* =====================================================================
+   !! WARNING - THIS SCRIPT DELETES ALL DATA !!
+   It drops every table in MusicStreamingDB and recreates them empty.
+   Run it ONLY when setting up a brand-new database.
+   To restore the demo data afterwards:
+       python tools/init_db.py            (schema + seed, 175 songs)
+       python presentation/restore_db.py  (restore the full 784-song backup)
+   ===================================================================== */
+
+/* =====================================================================
    Music Streaming Database
    02_seed.sql : sample data for the demo / query testing
 
@@ -23,7 +32,7 @@
      ploy   / ploy@example.com
    ===================================================================== */
 
-USE MusicStreamingDB;
+-- USE MusicStreamingDB;   -- ปิดไว้: กันรันพลาดไปลบข้อมูลจริง (เลือก DB ใน SSMS แทน)
 GO
 SET NOCOUNT ON;
 GO

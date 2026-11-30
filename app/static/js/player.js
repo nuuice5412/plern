@@ -1,4 +1,4 @@
-/* =====================================================================
+﻿/* =====================================================================
    player.js — music player (pure frontend, no library needed)
 
    How it works
@@ -9,6 +9,8 @@
    4) Two screens must update together: the bottom bar (mini) and the full screen (full)
       -> both are handled in a single place, syncUI()
    ===================================================================== */
+
+// ไฟล์นี้ = ตัวเล่นเพลง: คิวเพลง, play/pause, สุ่ม, เล่นซ้ำ, บันทึกประวัติ, จอเต็ม
 (function () {
   'use strict';
 

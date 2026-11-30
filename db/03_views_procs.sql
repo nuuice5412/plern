@@ -1,3 +1,13 @@
+﻿-- ไฟล์นี้ = view 4 ตัว + stored procedure 5 ตัว
+/* =====================================================================
+   !! WARNING - THIS SCRIPT DELETES ALL DATA !!
+   It drops every table in MusicStreamingDB and recreates them empty.
+   Run it ONLY when setting up a brand-new database.
+   To restore the demo data afterwards:
+       python tools/init_db.py            (schema + seed, 175 songs)
+       python presentation/restore_db.py  (restore the full 784-song backup)
+   ===================================================================== */
+
 /* =====================================================================
    Music Streaming Database
    03_views_procs.sql : VIEW (derived attributes) + STORED PROCEDURE
@@ -10,7 +20,7 @@
      COUNT(*) HISTORY on every home page load -> a trigger keeps it correct
    ===================================================================== */
 
-USE MusicStreamingDB;
+-- USE MusicStreamingDB;   -- ปิดไว้: กันรันพลาดไปลบข้อมูลจริง (เลือก DB ใน SSMS แทน)
 GO
 SET NOCOUNT ON;
 GO
@@ -260,4 +270,3 @@ BEGIN
     INSERT INTO dbo.History (UserID, SongID) VALUES (@UserID, @SongID);
 END
 GO
-

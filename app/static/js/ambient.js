@@ -1,4 +1,4 @@
-/*
+﻿/*
   ambient.js - a soft light that takes the colour of the cover you are hovering.
 
   How it works
@@ -9,6 +9,8 @@
   Same-origin images only (everything is served by this Flask app), so the canvas
   is never tainted and no CORS setup is needed.
 */
+
+// ไฟล์นี้ = แสง ambient ที่ดึงสีจากปกเพลงตอนเอาเมาส์ชี้
 (function () {
   const layer = document.getElementById('ambient');
   if (!layer) return;

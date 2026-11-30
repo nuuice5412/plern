@@ -1,10 +1,12 @@
-/*
+﻿/*
   search.js - type-ahead suggestions under the search box.
 
   Typing "s" shows matching artists and songs (prefix matches first, then any
   substring). Arrow keys move, Enter opens, Escape closes; submitting the form
   still runs the full search page.
 */
+
+// ไฟล์นี้ = dropdown แนะนำคำค้น (type-ahead) ใต้ช่องค้นหา
 (function () {
   const form = document.querySelector('form.search');
   const input = form && form.querySelector('input[name="q"]');

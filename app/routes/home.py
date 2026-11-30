@@ -1,3 +1,5 @@
+﻿# ไฟล์นี้ = route หน้าแรก, /songs, /artists, /search
+
 
 """Home page, song list, artist list and search"""
 from __future__ import annotations
@@ -34,6 +36,7 @@ from ..auth import hash_password, login_required, verify_password
 # Home page
 # ---------------------------------------------------------------------------
 @bp.get("/")
+# หน้าแรก: ดึงเพลงยอดนิยม + ศิลปิน + สถิติ รวม 3 query
 def index():
     top_songs = db.query("SELECT TOP (20) * FROM dbo.vw_TopSongs")
 
@@ -118,6 +121,7 @@ SONGS_PER_PAGE = 50
 
 
 @bp.get("/songs")
+# หน้า /songs: แบ่งหน้าทีละ 50 แถว (OFFSET/FETCH) รองรับ infinite scroll
 def all_songs():
     """All songs, paginated (50 per page). ?sort=new orders by release date."""
     sort = (request.args.get("sort") or "top").lower()
@@ -164,6 +168,7 @@ def all_songs():
 
 
 @bp.get("/artists")
+# หน้า /artists: เฉพาะศิลปินที่ 'ร้อง' (Singer/Featured) ไม่รวมนักแต่งเพลง
 def all_artists():
     artists = db.query(ARTIST_LIST_SQL)
     return render_template(
@@ -177,6 +182,7 @@ def all_artists():
 # Search
 # ---------------------------------------------------------------------------
 @bp.get("/search")
+# หน้าค้นหา: LIKE ทั้งชื่อเพลงและชื่อศิลปิน
 def search():
     q = (request.args.get("q") or "").strip()
     songs, artists = [], []
@@ -201,5 +207,3 @@ def search():
             (like, like),
         )
     return render_template("search.html", q=q, songs=songs, artists=artists)
-
-

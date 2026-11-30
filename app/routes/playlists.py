@@ -1,3 +1,5 @@
+﻿# ไฟล์นี้ = route เพลย์ลิสต์ทั้งหมด: สร้าง / เพิ่มเพลง / ลบเพลง / ลบเพลย์ลิสต์
+
 
 """Playlist list, detail and CRUD"""
 from __future__ import annotations
@@ -53,6 +55,7 @@ def _playlist_covers() -> dict[int, int]:
 
 @bp.get("/playlists")
 @login_required
+# หน้า /playlists: เพลย์ลิสต์ของผู้ใช้ที่ล็อกอินอยู่
 def playlists():
     return render_template(
         "playlists.html",
@@ -71,6 +74,7 @@ def playlists():
 
 @bp.post("/playlists/create")
 @login_required
+# สร้างเพลย์ลิสต์ผ่าน stored procedure usp_Playlist_Create
 def playlist_create():
     name = (request.form.get("plname") or "").strip()
     if not name:
@@ -98,6 +102,7 @@ def playlist_create():
 
 
 @bp.get("/playlist/<int:playlist_id>")
+# หน้าเพลย์ลิสต์: รายชื่อเพลง (เจ้าของแก้ได้ คนอื่นดูได้อย่างเดียว)
 def playlist_detail(playlist_id: int):
     summary = db.query_one(
         "SELECT * FROM dbo.vw_PlaylistSummary WHERE PlaylistID = ?", (playlist_id,)
@@ -135,6 +140,7 @@ def playlist_detail(playlist_id: int):
 
 @bp.post("/playlist/<int:playlist_id>/add")
 @login_required
+# เพิ่มเพลงเข้าเพลย์ลิสต์ (ตรวจเจ้าของก่อน)
 def playlist_add(playlist_id: int):
     _owned_playlist_or_404(playlist_id)
     song_id = _int_arg("song_id")
@@ -162,6 +168,7 @@ def playlist_add(playlist_id: int):
 
 @bp.post("/playlist/<int:playlist_id>/remove")
 @login_required
+# ลบเพลงออกจากเพลย์ลิสต์
 def playlist_remove(playlist_id: int):
     _owned_playlist_or_404(playlist_id)
     song_id = _int_arg("song_id")
@@ -189,6 +196,7 @@ def playlist_remove(playlist_id: int):
 
 @bp.post("/playlist/<int:playlist_id>/delete")
 @login_required
+# ลบเพลย์ลิสต์: ลบ Playlist_Detail แล้วลบ Playlist ใน transaction เดียว
 def playlist_delete(playlist_id: int):
     row = _owned_playlist_or_404(playlist_id)
     # ลบลูกก่อนลบแม่ ใน transaction เดียว (แม้ FK จะมี ON DELETE CASCADE)
@@ -197,5 +205,3 @@ def playlist_delete(playlist_id: int):
         cur.execute("DELETE FROM dbo.Playlist WHERE PlaylistID = ?", (playlist_id,))
     flash(f"ลบเพลย์ลิสต์ “{row['PLname']}” แล้ว", "success")
     return redirect(url_for("main.playlists"))
-
-

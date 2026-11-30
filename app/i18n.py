@@ -1,4 +1,4 @@
-"""
+﻿"""
 i18n.py - tiny translation layer for the app chrome
 
 Only the shared shell is translated (sidebar, top bar, profile menu and the
@@ -7,6 +7,8 @@ as they are, because they are real data from the database.
 
 Add a string: put it in both dictionaries below, then call t('key') in a template.
 """
+
+# ไฟล์นี้ = ข้อความ UI สองภาษา (ไทย/อังกฤษ) ที่ sidebar, ตั้งค่า, help
 from __future__ import annotations
 
 from flask import session

@@ -1,10 +1,12 @@
-/*
+﻿/*
   infinite.js - /songs loads 50 rows at a time and appends more as you scroll.
 
   The table carries data-next-page / data-pages; the server renders plain <tr>
   fragments for ?partial=1, so the markup is identical to the first page and the
   existing delegated click handlers in player.js keep working.
 */
+
+// ไฟล์นี้ = โหลดเพลงเพิ่มเมื่อเลื่อนจอ (infinite scroll) หน้า /songs
 (function () {
   const table = document.getElementById('all-tracks');
   const footer = document.getElementById('load-more');

@@ -1,3 +1,13 @@
+﻿-- ไฟล์นี้ = สร้างฐานข้อมูล + 8 ตาราง + constraint + index + trigger (ตรงตาม ER)
+/* =====================================================================
+   !! WARNING - THIS SCRIPT DELETES ALL DATA !!
+   It drops every table in MusicStreamingDB and recreates them empty.
+   Run it ONLY when setting up a brand-new database.
+   To restore the demo data afterwards:
+       python tools/init_db.py            (schema + seed, 175 songs)
+       python presentation/restore_db.py  (restore the full 784-song backup)
+   ===================================================================== */
+
 /* =====================================================================
    Music Streaming Database
    01_schema.sql : create the database + all tables + constraints + indexes + triggers
@@ -24,7 +34,7 @@ BEGIN
 END
 GO
 
-USE MusicStreamingDB;
+-- USE MusicStreamingDB;   -- ปิดไว้: กันรันพลาดไปลบข้อมูลจริง (เลือก DB ใน SSMS แทน)
 GO
 
 /* ---------------------------------------------------------------------

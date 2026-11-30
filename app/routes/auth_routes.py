@@ -1,3 +1,5 @@
+﻿# ไฟล์นี้ = route เข้าสู่ระบบ / สมัครสมาชิก / ออกจากระบบ
+
 
 """Sign in, sign up, sign out"""
 from __future__ import annotations
@@ -36,6 +38,7 @@ from ..auth import hash_password, login_required, verify_password
 # Sign up / log in / log out
 # ---------------------------------------------------------------------------
 @bp.route("/login", methods=["GET", "POST"])
+# หน้าเข้าสู่ระบบ: ตรวจรหัสผ่านด้วย PBKDF2 แล้วเก็บ user_id ใน session
 def login():
     if g.user:
         return redirect(url_for("main.index"))
@@ -70,6 +73,7 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 @bp.route("/register", methods=["GET", "POST"])
+# หน้าสมัครสมาชิก: ตรวจข้อมูลซ้ำ แล้วเรียก procedure usp_User_Register
 def register():
     """One form that fills every column of the USER table and creates the account"""
     if g.user:
@@ -159,9 +163,8 @@ def register():
 
 
 @bp.get("/logout")
+# ออกจากระบบ: ล้าง session
 def logout():
     session.clear()
     flash("ออกจากระบบแล้ว", "success")
     return redirect(url_for("main.index"))
-
-

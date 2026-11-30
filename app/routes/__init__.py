@@ -1,4 +1,4 @@
-"""Blueprint `main`: the whole app, split into small modules.
+﻿"""Blueprint `main`: the whole app, split into small modules.
 
     home        /, /songs, /artists, /search
     catalog     /song/<id>, /artist/<id>
@@ -9,6 +9,8 @@
     settings    /settings*, /help, /terms, /sw.js
     errors      403 / 404
 """
+
+# ไฟล์นี้ = รวม blueprint 'main' จากโมดูลย่อยทั้งหมด (home, catalog, playlists, ...)
 from flask import Blueprint
 
 bp = Blueprint("main", __name__)

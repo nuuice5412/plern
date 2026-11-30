@@ -1,3 +1,5 @@
+﻿# ไฟล์นี้ = API ที่ player เรียก (ข้อมูลเพลง / บันทึกการฟัง / คำแนะนำการค้นหา)
+
 
 """JSON endpoints the player uses"""
 from __future__ import annotations
@@ -45,6 +47,7 @@ ROLE_SHORT_LABEL = {
 
 
 @bp.get("/api/song/<int:song_id>")
+# API ที่ player เรียก: คืน JSON ข้อมูลเพลง + เครดิต + ลิงก์ไฟล์เสียง
 def api_song(song_id: int):
     """Song data + credits (SONG_ARTIST_ROLE) so the full screen can render without navigation"""
     song = db.query_one("SELECT * FROM dbo.vw_SongDetail WHERE SongID = ?", (song_id,))
@@ -81,6 +84,7 @@ def api_song(song_id: int):
 
 
 @bp.post("/api/play/<int:song_id>")
+# API บันทึกการฟัง: INSERT ลง History แล้ว trigger จะบวก PlayCount เอง
 def api_play(song_id: int):
     if g.user is None:
         return jsonify(ok=False, reason="ต้องเข้าสู่ระบบก่อนจึงจะบันทึกประวัติการฟัง"), 401
@@ -102,6 +106,7 @@ def api_play(song_id: int):
     return jsonify(ok=True, songId=song_id, playCount=rows[0]["PlayCount"])
 
 @bp.get("/api/suggest")
+# API type-ahead ของช่องค้นหา: คืนเพลง + ศิลปินที่ตรงกับคำค้น
 def api_suggest():
     """Type-ahead for the search box: matching songs + artists (prefix first)."""
     raw = (request.args.get("q") or "").strip()

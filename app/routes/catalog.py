@@ -1,3 +1,5 @@
+﻿# ไฟล์นี้ = route หน้าเพลง (song detail) และหน้าศิลปิน (artist detail)
+
 
 """Song and artist detail pages"""
 from __future__ import annotations
@@ -34,6 +36,7 @@ from ..auth import hash_password, login_required, verify_password
 # Songs
 # ---------------------------------------------------------------------------
 @bp.get("/song/<int:song_id>")
+# หน้าเพลง: ดึงจาก vw_SongDetail + เครดิต (ศิลปิน + บทบาท) + เพลย์ลิสต์ของผู้ใช้
 def song_detail(song_id: int):
     song = db.query_one("SELECT * FROM dbo.vw_SongDetail WHERE SongID = ?", (song_id,))
     if song is None:
@@ -132,6 +135,7 @@ def song_detail(song_id: int):
 # Artists
 # ---------------------------------------------------------------------------
 @bp.get("/artist/<int:artist_id>")
+# หน้าศิลปิน: ผลงานทั้งหมด + บทบาทในแต่ละเพลง + ศิลปินที่ร่วมงาน
 def artist_detail(artist_id: int):
     artist = db.query_one("SELECT * FROM dbo.Artist WHERE ArtistID = ?", (artist_id,))
     if artist is None:
@@ -171,5 +175,3 @@ def artist_detail(artist_id: int):
     return render_template(
         "artist.html", artist=artist, songs=songs, collaborators=collaborators
     )
-
-

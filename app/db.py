@@ -1,9 +1,11 @@
-"""
+﻿"""
 Database access layer
 
 Principle: all queries live here and in routes.py, using parameterized (?) calls
 No SQL string concatenation with user input => prevents SQL Injection
 """
+
+# ไฟล์นี้ = ชั้นติดต่อฐานข้อมูล ทุก SQL ที่คุยกับ SQL Server ผ่านที่นี่ (query / execute / call_proc / transaction)
 from __future__ import annotations
 
 import re
@@ -16,6 +18,7 @@ from flask import current_app, g
 # ---------------------------------------------------------------------------
 # connection lifecycle (one connection per request)
 # ---------------------------------------------------------------------------
+# เปิด connection ครั้งเดียวต่อ 1 request เก็บไว้ใน flask.g แล้วปิดตอนจบ request
 def get_conn() -> pyodbc.Connection:
     if "db_conn" not in g:
         g.db_conn = pyodbc.connect(
@@ -46,6 +49,7 @@ def _rows_to_dicts(cursor: pyodbc.Cursor) -> list[dict[str, Any]]:
     return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
 
+# รัน SELECT แล้วแปลงผลเป็น list[dict] เพื่อให้ template เรียกชื่อคอลัมน์ได้
 def query(sql: str, params: Sequence[Any] = ()) -> list[dict[str, Any]]:
     """SELECT multiple rows -> list[dict]"""
     cursor = get_conn().cursor()
@@ -56,12 +60,14 @@ def query(sql: str, params: Sequence[Any] = ()) -> list[dict[str, Any]]:
         cursor.close()
 
 
+# รัน SELECT เอาแค่แถวแรก (คืน None ถ้าไม่เจอ)
 def query_one(sql: str, params: Sequence[Any] = ()) -> dict[str, Any] | None:
     """SELECT a single row -> dict | None"""
     rows = query(sql, params)
     return rows[0] if rows else None
 
 
+# รัน INSERT / UPDATE / DELETE แล้วคืนจำนวนแถวที่โดน
 def execute(sql: str, params: Sequence[Any] = ()) -> int:
     """Direct INSERT/UPDATE/DELETE (no procedure) -> affected row count"""
     conn = get_conn()
@@ -79,6 +85,7 @@ def execute(sql: str, params: Sequence[Any] = ()) -> int:
         cursor.close()
 
 
+# เรียก stored procedure ที่มี OUTPUT parameter แล้วอ่านค่าจาก SELECT ตัวสุดท้าย
 def call_proc(batch: str, params: Sequence[Any] = ()) -> list[dict[str, Any]]:
     """
     Call a stored procedure that has an OUTPUT parameter
@@ -112,6 +119,7 @@ def call_proc(batch: str, params: Sequence[Any] = ()) -> list[dict[str, Any]]:
 _MSG_RE = re.compile(r"\[SQL Server\](.*?)(?:\s*\(\d+\))?\s*(?:\(SQLExecDirectW\))?$", re.S)
 
 
+# แปลง error ของ SQL Server ให้เป็นข้อความที่คนอ่านรู้เรื่อง
 def db_message(exc: Exception) -> str:
     """
     pyodbc.Error looks like
@@ -133,6 +141,7 @@ def db_message(exc: Exception) -> str:
 # explicit transactions (the request connection runs with autocommit=True,
 # so a group of writes that must all succeed needs this wrapper)
 # ---------------------------------------------------------------------------
+# ครอบหลาย statement ให้ commit พร้อมกัน หรือ rollback ทั้งหมดถ้า error
 class transaction:
     """with db.transaction() as cursor: ... -> commit, or rollback on error"""
 
@@ -156,4 +165,3 @@ class transaction:
             self.cursor.close()
             self.conn.autocommit = True
         return False
-

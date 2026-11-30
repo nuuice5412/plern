@@ -24,6 +24,7 @@ THAI_MONTHS = [
 ]
 
 
+# สร้าง Flask app แล้วลงทะเบียน blueprint, teardown, filter และ context processor
 def create_app(config_object: type = Config) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_object)
@@ -53,12 +54,16 @@ def create_app(config_object: type = Config) -> Flask:
     # template filters / globals
     # ------------------------------------------------------------------
     @app.template_filter("mmss")
+    # แปลงวินาทีเป็นรูป นาที:วินาที (เช่น 198 -> 3:18)
     def mmss(seconds: int | None) -> str:
         """198 -> '3:18'"""
+
+# ไฟล์นี้ = application factory: สร้าง Flask app, ลงทะเบียน blueprint และ Jinja filter
         total = int(seconds or 0)
         return f"{total // 60}:{total % 60:02d}"
 
     @app.template_filter("hms")
+    # แปลงวินาทีเป็นข้อความ เช่น 4980 -> '1 ชม. 23 น.' (หรือ h/m ตามภาษา)
     def hms(seconds: int | None) -> str:
         """4980 -> '1 ชม. 23 น.' (Thai) or '1 h 23 m' (English)"""
         total = int(seconds or 0)
@@ -81,6 +86,7 @@ def create_app(config_object: type = Config) -> Flask:
         return text
 
     @app.template_filter("hue")
+    # คำนวณสี (hue) จาก SongID ใช้เป็นสีพื้นตอนที่เพลงยังไม่มีรูปปก
     def hue(song_id: int | None) -> int:
         """Generate a deterministic cover color from SongID (used as a CSS variable)"""
         return ((int(song_id or 1) * 47) % 360)

@@ -14,6 +14,7 @@ import argparse
 import datetime as dt
 import pathlib
 import shutil
+import subprocess
 import sys
 
 import pyodbc
@@ -25,6 +26,12 @@ from app.config import Config  # noqa: E402
 
 DATABASE = "MusicStreamingDB"
 BACKUP_DIR = ROOT / "backups"
+
+
+
+def _sql_literal(text: str) -> str:
+    """SQL Server rejects parameter markers inside BACKUP/RESTORE options"""
+    return "N'" + str(text).replace("'", "''") + "'"
 
 
 def server_connection(database: str | None = DATABASE) -> pyodbc.Connection:
@@ -50,6 +57,18 @@ def server_backup_dir(conn: pyodbc.Connection) -> pathlib.Path:
     return path
 
 
+SQLCMD = r"C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\180\Tools\Binn\SQLCMD.EXE"
+
+
+def _sqlcmd(sql: str, database: str = "master") -> tuple[int, str]:
+    """BACKUP/RESTORE ต้องใช้ sqlcmd - pyodbc ส่ง statement เหล่านี้ไม่สำเร็จบนเครื่องนี้"""
+    command = [SQLCMD, "-S", r".\SQLEXPRESS", "-E", "-C", "-d", database,
+               "-b", "-Q", sql]
+    result = subprocess.run(command, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace")
+    return result.returncode, (result.stdout + result.stderr)
+
+
 def do_backup() -> int:
     BACKUP_DIR.mkdir(exist_ok=True)
     stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -57,8 +76,12 @@ def do_backup() -> int:
 
     with server_connection() as conn:
         staging = server_backup_dir(conn) / name
-        conn.execute(f"BACKUP DATABASE [{DATABASE}] TO DISK = ? WITH INIT",
-                     (str(staging),))
+
+    code, output = _sqlcmd(
+        f"BACKUP DATABASE [{DATABASE}] TO DISK = {_sql_literal(staging)} WITH INIT")
+    if code != 0 or not staging.exists():
+        print("สำรองไม่สำเร็จ:", output.strip()[-300:])
+        return 1
 
     target = BACKUP_DIR / name
     shutil.copy2(staging, target)
@@ -79,15 +102,21 @@ def do_restore(path: pathlib.Path) -> int:
         print("ยกเลิก")
         return 1
 
-    with server_connection(database=None) as conn:
+    with server_connection() as conn:
         staging = server_backup_dir(conn) / path.name
-        shutil.copy2(path, staging)
-        conn.execute(f"ALTER DATABASE [{DATABASE}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-        try:
-            conn.execute(f"RESTORE DATABASE [{DATABASE}] FROM DISK = ? WITH REPLACE", (str(staging),))
-        finally:
-            conn.execute(f"ALTER DATABASE [{DATABASE}] SET MULTI_USER")
-        staging.unlink(missing_ok=True)
+    shutil.copy2(path, staging)
+
+    code, output = _sqlcmd(
+        f"ALTER DATABASE [{DATABASE}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;")
+    code, output = _sqlcmd(
+        f"RESTORE DATABASE [{DATABASE}] FROM DISK = {_sql_literal(staging)} "
+        "WITH REPLACE, RECOVERY")
+    _sqlcmd(f"ALTER DATABASE [{DATABASE}] SET MULTI_USER;")
+    staging.unlink(missing_ok=True)
+
+    if code != 0:
+        print("กู้คืนไม่สำเร็จ:", output.strip()[-300:])
+        return 1
     print("กู้คืนเรียบร้อย")
     return 0
 

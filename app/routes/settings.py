@@ -1,3 +1,5 @@
+﻿# ไฟล์นี้ = route หน้าตั้งค่า (general / account / about) + เปลี่ยนรหัสผ่าน + สลับภาษา
+
 
 """Settings tabs, account edit, password, help, terms, service worker"""
 from __future__ import annotations
@@ -77,6 +79,7 @@ def _settings_context(tab: str) -> dict:
 
 @bp.get("/settings")
 @login_required
+# หน้า /settings: เด้งไปแท็บ general
 def settings():
     """Settings has its own sub-pages; the bare URL opens General"""
     return redirect(url_for("main.settings_tab", tab="general"))
@@ -84,6 +87,7 @@ def settings():
 
 @bp.get("/settings/<tab>")
 @login_required
+# แท็บตั้งค่า: general / account / about
 def settings_tab(tab: str):
     if tab not in ("general", "account", "about"):
         abort(404)
@@ -92,6 +96,7 @@ def settings_tab(tab: str):
 
 @bp.route("/settings/account/edit", methods=["GET", "POST"])
 @login_required
+# หน้าแก้ไขข้อมูลบัญชี: UPDATE ตาราง [User]
 def account_edit():
     """Separate page for editing the USER row (username, email, profile fields)"""
     user = db.query_one(
@@ -186,6 +191,7 @@ def account_edit():
 
 @bp.route("/settings/account/change-password", methods=["GET", "POST"])
 @login_required
+# หน้าเปลี่ยนรหัสผ่าน: ตรวจรหัสเดิมแล้ว UPDATE Password
 def change_password_page():
     """Its own page (and tab) for changing the password"""
     if request.method == "POST":
@@ -216,6 +222,7 @@ def change_password_page():
 
 @bp.post("/settings/language")
 @login_required
+# สลับภาษาไทย/อังกฤษ เก็บใน session
 def set_language():
     """Persist the UI language and bounce straight back (no save button)"""
     lang = (request.form.get("lang") or "th").lower()
@@ -248,5 +255,3 @@ def service_worker():
     response.headers["Service-Worker-Allowed"] = "/"
     response.headers["Cache-Control"] = "no-cache"
     return response
-
-

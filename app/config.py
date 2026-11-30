@@ -1,4 +1,4 @@
-"""Application defaults — read from environment variables to avoid hardcoding passwords"""
+﻿"""Application defaults — read from environment variables to avoid hardcoding passwords"""
 from __future__ import annotations
 
 import os
@@ -6,6 +6,7 @@ import pathlib
 import secrets
 
 
+# อ่านค่า driver/server จาก .env.local ที่เครื่องนั้นสร้างไว้
 def _load_local_env() -> None:
     """อ่าน .env.local (driver/server ที่เครื่องนั้นใช้ได้) ถ้ามี
 
@@ -26,6 +27,7 @@ def _load_local_env() -> None:
 _load_local_env()
 
 
+# ประกอบ connection string จาก environment variable (ไม่ hardcode รหัสผ่าน)
 def _connection_string() -> str:
     driver = os.environ.get("MSSQL_DRIVER", "ODBC Driver 18 for SQL Server")
     server = os.environ.get("MSSQL_SERVER", r".\SQLEXPRESS")

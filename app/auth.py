@@ -1,4 +1,4 @@
-"""
+﻿"""
 Authentication: hash/verify passwords + a decorator that enforces login
 
 Why we don't store plaintext in the Password column:
@@ -9,6 +9,8 @@ Why we don't store plaintext in the Password column:
 Format stored in the dbo.[User].Password column
     pbkdf2_sha256$<iterations>$<salt hex>$<hash hex>
 """
+
+# ไฟล์นี้ = ระบบล็อกอิน: เข้ารหัสรหัสผ่าน (PBKDF2) + decorator login_required
 from __future__ import annotations
 
 import functools
@@ -24,12 +26,14 @@ SALT_BYTES = 16
 KEY_BYTES = 32
 
 
+# เข้ารหัสรหัสผ่านด้วย PBKDF2-HMAC-SHA256 200,000 รอบ + salt สุ่ม (ไม่เก็บ plain text)
 def hash_password(password: str) -> str:
     salt = os.urandom(SALT_BYTES)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, ITERATIONS, KEY_BYTES)
     return f"{ALGORITHM}${ITERATIONS}${salt.hex()}${digest.hex()}"
 
 
+# เทียบรหัสผ่านที่กรอกกับ hash ที่เก็บไว้ ด้วย compare_digest กัน timing attack
 def verify_password(password: str, stored: str) -> bool:
     try:
         algorithm, iterations, salt_hex, hash_hex = stored.split("$")
@@ -45,6 +49,7 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
+# ถ้ายังไม่ล็อกอิน ให้เด้งไปหน้า /login พร้อมจำ URL เดิมไว้
 def login_required(view):
     @functools.wraps(view)
     def wrapped(*args, **kwargs):

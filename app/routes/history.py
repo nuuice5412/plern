@@ -1,3 +1,5 @@
+﻿# ไฟล์นี้ = route หน้าประวัติการฟัง
+
 
 """Listening history"""
 from __future__ import annotations
@@ -35,6 +37,7 @@ from ..auth import hash_password, login_required, verify_password
 # ---------------------------------------------------------------------------
 @bp.get("/history")
 @login_required
+# หน้าประวัติการฟัง: 100 รายการล่าสุด + เวลารวม + ศิลปินที่ฟังบ่อย
 def history():
     rows = db.query(
         """
@@ -75,5 +78,3 @@ def history():
     return render_template(
         "history.html", rows=rows, summary=summary, top_artists=top_artists
     )
-
-
