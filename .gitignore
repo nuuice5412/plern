@@ -41,3 +41,10 @@ presentation/
 
 # ---------- per-machine DB settings (written by presentation/bootstrap.py) ----------
 .env.local
+
+# ---------- ชุดแจกเพื่อน (ไฟล์ zip ใหญ่) ----------
+share/
+
+# ---------- ไฟล์สำรองรายงาน ----------
+docs/_archive/
+docs/toc_pages.json
